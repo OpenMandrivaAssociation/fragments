@@ -10,6 +10,7 @@ URL:            https://gitlab.gnome.org/World/Fragments
 Source0:        https://gitlab.gnome.org/World/Fragments/-/archive/%{version}/Fragments-%{version}.tar.bz2
 Source1:        vendor.tar.xz
 Source2:        cargo_config
+Patch0:         fragments-openssl-sys-4.patch
 
 BuildRequires:  gettext
 BuildRequires:  appstream-util
@@ -35,7 +36,9 @@ GNOME HIG and includes well thought-out features.
 %lang_package
 
 %prep
-%autosetup -a1 -n Fragments-%{version}
+# Vendor tree arrives with -a, after %autosetup would have applied patches.
+%autosetup -a1 -N -n Fragments-%{version}
+%patch 0 -p1
 mkdir .cargo
 cp %{SOURCE2} .cargo/config
 
