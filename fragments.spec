@@ -11,6 +11,7 @@ Source0:        https://gitlab.gnome.org/World/Fragments/-/archive/%{version}/Fr
 Source1:        vendor.tar.xz
 Source2:        cargo_config
 Patch0:         fragments-openssl-sys-4.patch
+Patch1:         fragments-curl-openssl4.patch
 
 BuildRequires:  gettext
 BuildRequires:  appstream-util
@@ -39,12 +40,16 @@ GNOME HIG and includes well thought-out features.
 # Unpack the vendor tree from Source1, then apply the openssl patch by hand.
 %autosetup -a1 -N -n Fragments-%{version}
 %patch 0 -p1
+%patch 1 -p1
 mkdir .cargo
 cp %{SOURCE2} .cargo/config
-# cargo --frozen rejects the edited openssl-sys file until its vendor checksum matches.
+# cargo --frozen rejects an edited vendored file until its checksum matches.
 sum=$(sha256sum vendor/openssl-sys/build/main.rs | awk '{print $1}')
 sed -i -e "s|\(\"build/main.rs\":\) *\"[0-9a-f]\{64\}|\1\"${sum}|" \
 	vendor/openssl-sys/.cargo-checksum.json
+sum=$(sha256sum vendor/curl-sys/curl/lib/vtls/openssl.c | awk '{print $1}')
+sed -i -e "s|\(\"curl/lib/vtls/openssl.c\":\) *\"[0-9a-f]\{64\}|\1\"${sum}|" \
+	vendor/curl-sys/.cargo-checksum.json
 
 %build
 %meson
