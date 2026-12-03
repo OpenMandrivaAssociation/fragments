@@ -36,11 +36,15 @@ GNOME HIG and includes well thought-out features.
 %lang_package
 
 %prep
-# Vendor tree arrives with -a, after %autosetup would have applied patches.
+# Unpack the vendor tree from Source1, then apply the openssl patch by hand.
 %autosetup -a1 -N -n Fragments-%{version}
 %patch 0 -p1
 mkdir .cargo
 cp %{SOURCE2} .cargo/config
+# cargo --frozen rejects the edited openssl-sys file until its vendor checksum matches.
+sum=$(sha256sum vendor/openssl-sys/build/main.rs | awk '{print $1}')
+sed -i -e "s|\(\"build/main.rs\":\) *\"[0-9a-f]\{64\}|\1\"${sum}|" \
+	vendor/openssl-sys/.cargo-checksum.json
 
 %build
 %meson
